@@ -17,25 +17,23 @@ const credentialsSchema = z.object({
 });
 
 function session(res, u) {
-  res.cookie(
-    'mg_session',
-    jwt.sign({}, config.JWT_SECRET, {
-      subject: String(u._id),
-      expiresIn: '8h',
-      algorithm: 'HS256',
-      issuer: 'madras-grandma',
-      audience: 'store',
-    }),
-    {
-      httpOnly: true,
-      secure: config.NODE_ENV === 'production',
-      sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
-      path: '/',
-      maxAge: 8 * 3600000,
-    }
-  );
+  const token = jwt.sign({}, config.JWT_SECRET, {
+    subject: String(u._id),
+    expiresIn: '8h',
+    algorithm: 'HS256',
+    issuer: 'madras-grandma',
+    audience: 'store',
+  });
+  res.cookie('mg_session', token, {
+    httpOnly: true,
+    secure: config.NODE_ENV === 'production',
+    sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/',
+    maxAge: 8 * 3600000,
+  });
   return res.json({
     ok: true,
+    token,
     redirect: u.role === 'Customer' ? '/' : '/admin',
     user: { name: u.name, email: u.email, role: u.role, customerId: u.customerId },
   });

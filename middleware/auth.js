@@ -4,7 +4,10 @@ const { config } = require('../config/env');
 const { asyncHandler, ApiError } = require('./errorHandler');
 
 const optionalAuth = asyncHandler(async (req, _res, next) => {
-  const token = req.cookies?.mg_session;
+  const authHeader = req.get('authorization') || '';
+  const bearer = /^Bearer\s+/i.test(authHeader) ? authHeader.replace(/^Bearer\s+/i, '').trim() : '';
+  const queryToken = req.method === 'GET' && typeof req.query?.token === 'string' ? req.query.token : '';
+  const token = bearer || req.cookies?.mg_session || queryToken;
   if (token) {
     try {
       const payload = jwt.verify(token, config.JWT_SECRET, {
