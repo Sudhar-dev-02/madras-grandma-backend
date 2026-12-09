@@ -8,7 +8,7 @@ const { config } = require('./config/env');
 const connectDatabase = require('./config/db');
 const { initializeModels } = require('./models');
 const { optionalAuth, requireAuth, allowRoles } = require('./middleware/auth');
-const { checkOrigin } = require('./middleware/origin');
+const { checkOrigin, getAllowedOrigins } = require('./middleware/origin');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
@@ -25,17 +25,12 @@ function createApp() {
   app.disable('x-powered-by');
 
   // CORS configuration
-  const allowedOrigins = [
-    config.APP_ORIGIN,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3000',
-  ];
+  const allowedOrigins = getAllowedOrigins();
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || config.NODE_ENV !== 'production') {
+        if (!origin || allowedOrigins.has(origin) || config.NODE_ENV !== 'production') {
           callback(null, true);
         } else {
           callback(new Error('CORS not allowed for this origin'));

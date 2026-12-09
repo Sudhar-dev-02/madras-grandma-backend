@@ -29,7 +29,7 @@ function session(res, u) {
     {
       httpOnly: true,
       secure: config.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
       path: '/',
       maxAge: 8 * 3600000,
     }
@@ -118,7 +118,7 @@ const logout = (_req, res) => {
   res.clearCookie('mg_session', {
     path: '/',
     httpOnly: true,
-    sameSite: 'strict',
+    sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
     secure: config.NODE_ENV === 'production',
   });
   res.json({ ok: true });
